@@ -6,6 +6,14 @@
 
 The product's ERP ambitions do not automatically require multi-tenant SaaS architecture. Keep the current single-shop scope until multi-branch or multi-business requirements are validated. See 11-Scaling-and-Multi-Tenant-Path.md for the separate evolution path.
 
+## Owner execution entry points
+
+- [36 — A-to-Z completion specification](36-Astra-ERP-Completion-Roadmap.md)
+- [37 — Docker-only development runbook](37-Docker-Only-Development-Runbook.md)
+- [38 — Astra agent copy/paste handoff](38-Astra-Agent-Handoff.md)
+
+All local work must use approved Ubuntu containers under Docker Desktop; next.md remains the sole live task selector.
+
 ## Reading order
 
 1. 01-PRD-BRD.md — what this system does and for whom

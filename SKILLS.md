@@ -2,6 +2,10 @@
 
 This file is the navigation index for focused, repeatable engineering workflows used in RetailShop ERP. Read AGENTS.md first; these skills supplement it and never override repository-wide security or accounting invariants.
 
+## Docker-only execution prerequisite
+
+Before local work, verify the Ubuntu container using the [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md); use [Astra handoff](docs/38-Astra-Agent-Handoff.md) and [completion acceptance matrix](docs/36-Astra-ERP-Completion-Roadmap.md). No host execution or unrestricted Docker socket. Existing skills remain applicable inside the container.
+
 ## Available skills
 
 **Use [live next.md](next.md) as the single next-task selector and [go-ahead runbook](docs/33-Go-Ahead-Milestone-Runbook.md) for task continuation.** Review depth scales with risk; seven engineering levels and CA/MBA/security are review lenses, not separate agents or automatic execution.

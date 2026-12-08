@@ -4,6 +4,10 @@ Single-tenant internal ERP for one retail shop. Nuxt 4 (TypeScript) + Postgres (
 [`docs/00-README.md`](docs/00-README.md) for the full PRD/HLD/LLD/ERD/Design Patterns/SDLC/Testing/DevOps/
 Security doc set this codebase implements — start there before making architectural changes.
 
+## Docker-only owner development workflow
+
+Windows 11 hosts Docker Desktop; all local development, Git, dependencies, tests and migrations execute inside Ubuntu 24.04 development container and isolated PostgreSQL sidecar. See [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). The existing Compose file is database-only; ENV-01 will establish/verify the development harness. Do not run the setup commands directly on Windows or treat the current Compose defaults as production.
+
 ## Status
 
 **Live next work:** [NOW/NEXT/LATER](next.md) · [Product plan](docs/31-ERP-Product-Portfolio-and-Delivery-Blueprint.md) · [Seven engineering levels + CA/MBA/security](docs/32-Seven-Level-Engineering-and-Business-Review.md) · [Go-ahead runbook](docs/33-Go-Ahead-Milestone-Runbook.md). A docs PR or CI pass is not a production release.
@@ -19,14 +23,15 @@ Dashboard — each following the same pattern (repo → service, owning the DB t
   on main at `a2ca86053f93e8db8bb746471e6ae418597746cf` passed unit/typecheck, PostgreSQL integration,
   production build/E2E and container-build jobs. This is recorded CI at that SHA, not a test of your live shop
   database, restore path, staff permissions, historical valuation, or production deployment.
+  A later exact-main run on 2026-11-17 at `cadd67533b66697406d32cca7092f3ac27840592` also passed [all four jobs](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/44051859002).
   See [live next.md](next.md) and [project status register](docs/34-Project-Status-and-Decision-Register.md).
 - **E2E tests run in CI** — local browser installation may require network access; see
   `tests/e2e/critical-flows.spec.ts` and `docs/12-Production-Readiness.md`.
-- **No approval workflow, no double-entry Journal/GL usage** — both are optional extension points, not
-  gaps in the core system (see `docs/07-SDLC-Process.md` Phase 3 and the Journal/General Ledger page
-  comments).
+- **Journal/General Ledger pages and double-entry posting exist**, but formal approval, reconciliation, period-close and full financial workflow controls remain incomplete.
 
 ## Setup
+
+Run only inside the approved Ubuntu development container after ENV-01; the PostgreSQL sidecar must be provisioned separately by approved Docker Desktop orchestration. The commands below describe the historical local setup and are not a license to mount the host Docker socket or install on Windows. Use the Docker-only runbook for the current safe sequence.
 
 ```bash
 # 1. Install dependencies
