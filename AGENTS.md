@@ -1,5 +1,9 @@
 # Coding Agent Instructions
 
+## Mandatory Docker-only local execution (owner-selected, 2026-12-08)
+
+All local agent execution and repository operations must run inside a dedicated Ubuntu 24.04 Linux container under Docker Desktop on Windows 11; PostgreSQL is a separate private Linux container. Windows host only manages Docker Desktop UI, agent attachment and browser. No host installs, Windows workspace mounts, privileged containers or unrestricted Docker socket. Verify isolation first; if absent, report BLOCKED and never fall back to host. Remote GitHub CI is independent and mandatory. Follow [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). ENV-01 is the prerequisite for local testing, then SEC-01 first runtime task. Existing approval limits remain unchanged.
+
 ## Mandatory live milestone selector and "go ahead" contract (owner-selected, 2026-11-17)
 
 **At the start of work in this repository**, read the short [LIVE NOW/NEXT/LATER board](next.md) and inspect current GitHub main/PR/CI, then only the relevant source/skills. [Continuation runbook](docs/33-Go-Ahead-Milestone-Runbook.md) defines the exact workflow. When the owner says **"go ahead"** in this repo context, select/resume the **highest-priority eligible next.md task** (initially SEC-01), work on one focused branch/PR with evidence, update the task status, and stop before merge. Do not randomly choose another task or redo verified merged work. If the task is blocked, record why and choose a genuinely independent READY task.

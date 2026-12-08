@@ -2,9 +2,9 @@
 
 **Single canonical work selector for the owner's "go ahead".** Reconcile this compact board with current GitHub main, PRs, reviews, code and exact-head CI before choosing work. Status/history: [project status register](docs/34-Project-Status-and-Decision-Register.md). Product: [ERP blueprint](docs/31-ERP-Product-Portfolio-and-Delivery-Blueprint.md). Execution: [continuation runbook](docs/33-Go-Ahead-Milestone-Runbook.md). Phases: [roadmap](docs/14-Implementation-Roadmap.md).
 
-**Recorded checkpoint, 2026-11-17:** main `a2ca86053f93e8db8bb746471e6ae418597746cf` with successful [main CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43183781578). [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32) opening-valuation ADR is an **open, unmerged, docs-only draft**; head `5f056349b58e3649ed193b37495458caa06fa580` passed [4/4 CI jobs](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43185286695). [PR #28](https://github.com/Rofikali/My-Retailer-Shop/pull/28) is an older draft whose locking approach has been superseded by merged #29/#31. Refresh all facts on each new session.
+**Recorded audit checkpoint, 2026-12-08:** main `cadd67533b66697406d32cca7092f3ac27840592` with successful [main CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/44051859002) on 2026-11-17. [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32) opening-valuation ADR is an **open, unmerged, docs-only draft**; head `5f056349b58e3649ed193b37495458caa06fa580` passed [4/4 CI jobs](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43185286695). [PR #28](https://github.com/Rofikali/My-Retailer-Shop/pull/28) is an older draft whose locking approach has been superseded by merged #29/#31. Refresh all facts on each new session.
 
-**Governance rollout checkpoint:** [PR #33](https://github.com/Rofikali/My-Retailer-Shop/pull/33) (**DOC-01 — PR_OPEN / CI_PENDING**) proposes this workflow in a **draft documentation PR**. Until #33 is actually merged, this live board exists on its PR branch, **not** on main. On a new "go ahead" while #33 is open, reconcile/review its current diff and exact-head checks first; do not claim these instructions have been merged into main. After an owner-authorized merge, proceed with SEC-01 (or the next updated eligible work item). No approval to merge #33 is implied here.
+**Governance rollout checkpoint:** [PR #33](https://github.com/Rofikali/My-Retailer-Shop/pull/33) merged on 2026-11-17 at `cadd67533b66697406d32cca7092f3ac27840592`; DOC-01 is MERGED, not released. Docker-only Astra handoff: [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). ENV-01 is the bootstrap prerequisite for local execution; SEC-01 remains first runtime task. Do not assume the environment harness exists yet.
 
 **Product goal:** dependable, low-cost, one-shop ERP for inventory, sales, purchases, customer/supplier dues, cash and double-entry reporting. Nuxt 4/Vue/TS/Nitro + PostgreSQL/Drizzle modular monolith. **Not** an audited production release, live MWAC cutover, GST e-invoicing platform, paid SaaS or authorization for infrastructure spend.
 
@@ -12,6 +12,7 @@
 
 | Priority | Task ID / status | One job; exit test |
 | --- | --- | --- |
+| **P0 bootstrap** | **ENV-01 — READY / local environment prerequisite** | Establish and verify dedicated Ubuntu 24.04 container, named workspace, PostgreSQL sidecar, frozen toolchain and safe test harness per Docker-only runbook; no host execution or unrestricted daemon access. |
 | **P0** | **SEC-01 — READY / FIRST** | Deny `accountant_readonly` access to **all mutating** ERP endpoints, including sales, purchases, stock, expenses, cash, receipts/payments, journals, master-data and admin changes. Inventory server routes; add explicit role checks and negative anonymous/read-only regression tests with valid owner/staff controls. Preserve current owner/staff behavior rather than inventing new permissions. One small PR; exact-head CI; **no merge**. |
 | **P0, independent design review** | **INV-ADR-05 — PR_OPEN, CI PASS, review incomplete** | Review [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32): legacy/valued movement classification, zero-quantity opening event source, DB lock order, immutable owner approval and GL tie-out. Docs-only green CI is not design approval or migration authorization. |
 
@@ -21,6 +22,7 @@
 
 | Priority | Task ID / status | Bounded outcome and evidence |
 | --- | --- | --- |
+| P0 | **GOV-01 — READY / independent** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
 | P0 | **FIN-01 — READY** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
 | P0 | **FIN-02 — READY after focused audit** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
 | P0 | **FIN-03 — DEPENDENCY GATED** | Server-authoritative sale COGS replacing browser `costPrice`, integrated with all-writer MWAC and owner-approved opening policy. Never substitute a fake historical cost. |
@@ -32,6 +34,8 @@
 | P1 | **SEC-02 — PLANNED** | Session expiry, revocation, CSRF, rate limits, IDOR, broader role matrix and least privilege. |
 
 ## LATER — product and operational work
+
+Full dependency/acceptance matrix (including REL-01/02): [Astra ERP completion roadmap](docs/36-Astra-ERP-Completion-Roadmap.md).
 
 - **INV-04:** explicit owner-approved opening quantity/value and GL equity tie-out; immutable event, exact accounting, backup/recovery and upgrade tests. Production migration requires separate approval.
 - **INV-05:** synchronized MWAC sale/purchase/damage/correction/return writers with authoritative COGS, valued event parity, reconciliation and owner-approved live cutover; never switch only purchases or only sales.

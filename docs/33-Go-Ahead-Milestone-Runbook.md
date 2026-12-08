@@ -2,6 +2,10 @@
 
 **Standing manual workflow; not a scheduled or background service.** When the owner says "go ahead" in this repo context, interpret it as **continue the next eligible job from [live next.md](../next.md)** using the instructions below. A document cannot restart a finished AI session or start periodic monitoring. Merging, deployment, production migration and spending still require specific authorization.
 
+## Docker-only prerequisite (2026-12-08)
+
+For local execution follow [Docker-only runbook](37-Docker-Only-Development-Runbook.md), [Astra handoff](38-Astra-Agent-Handoff.md) and [completion specification](36-Astra-ERP-Completion-Roadmap.md). ENV-01 precedes local runtime verification; SEC-01 is first runtime task. Never use Windows host or unrestricted Docker socket. An agent session can repeat bounded iterations for independent eligible work; stop before unauthorized merge, dependent work on unmerged changes, production or irreversible actions. No scheduling.
+
 ## Authority and sources in order
 
 1. Latest live GitHub main, PR list, commits, exact-head CI, actual source and schema; GitHub overrides stale notes.

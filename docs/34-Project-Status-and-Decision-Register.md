@@ -4,6 +4,10 @@
 
 **One task selector:** [next.md](../next.md). This register keeps evidence and unresolved questions, not a competing NOW/NEXT queue. [ERP blueprint](31-ERP-Product-Portfolio-and-Delivery-Blueprint.md) defines the desired product; [roadmap](14-Implementation-Roadmap.md) defines phases.
 
+## 2026-12-08 audit addendum
+
+Main `cadd67533b66697406d32cca7092f3ac27840592` is the verified #33 merge commit; [CI 4/4](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/44051859002) on 2026-11-17. #28 and #32 remain open drafts; #28 superseded, #32 needs review. No releases returned; tags endpoint unavailable. Main branch protection disabled and no rulesets returned at audit. No live data audit, exhaustive write-route audit or local test execution. Owner requires Docker-only local work; ENV-01 harness is READY, not implemented; see [completion roadmap](36-Astra-ERP-Completion-Roadmap.md), [Docker runbook](37-Docker-Only-Development-Runbook.md) and [Astra prompt](38-Astra-Agent-Handoff.md). Prior checkpoint retained below as history. No authorization to deploy or modify real financial data implied.
+
 ## Status definitions
 
 - **MERGED:** source implementation or document on main, with verified PR/merge evidence; not automatically a released feature.
