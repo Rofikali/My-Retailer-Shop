@@ -1,12 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { db } from '../../db/client'
-import { requireRole, requireUser } from '../../utils/auth-guard'
+import { requireWriteUser } from '../../utils/auth-guard'
 import { LedgerService } from '../../services/ledger.service'
 import { JournalInput } from '../../utils/validation/journal'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireUser(event)
-  requireRole(user, ['owner', 'staff'])
+  const user = await requireWriteUser(event)
   const parsed = JournalInput.safeParse(await readBody(event))
   if (!parsed.success) throw createError({ statusCode: 400, statusMessage: 'Invalid journal entry', data: parsed.error.flatten() })
   const input = parsed.data

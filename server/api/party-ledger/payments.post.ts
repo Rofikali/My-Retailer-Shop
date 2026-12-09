@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { db } from '../../db/client'
-import { requireUser } from '../../utils/auth-guard'
+import { requireWriteUser } from '../../utils/auth-guard'
 import { LedgerService } from '../../services/ledger.service'
 import { PartyLedgerService } from '../../services/party-ledger.service'
 import { PartyLedgerPaymentInput } from '../../utils/validation/partyLedgerPayment'
@@ -8,7 +8,7 @@ import { CustomerReceivablesService } from '../../services/customer-receivables.
 import { SupplierPayablesService } from '../../services/supplier-payables.service'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireUser(event)
+  const user = await requireWriteUser(event)
   const parsed = PartyLedgerPaymentInput.safeParse(await readBody(event))
   if (!parsed.success) throw createError({ statusCode: 400, statusMessage: 'Invalid payment entry', data: parsed.error.flatten() })
 

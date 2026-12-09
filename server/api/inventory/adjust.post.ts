@@ -1,9 +1,9 @@
-import { requireUser } from '../../utils/auth-guard'
+import { requireWriteUser } from '../../utils/auth-guard'
 import { inventoryService } from '../../services/inventory.service'
 import { InventoryAdjustmentInput } from '../../utils/validation/inventoryAdjustment'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireUser(event)
+  const user = await requireWriteUser(event)
   const body = await readBody(event)
   const parsed = InventoryAdjustmentInput.safeParse(body)
   if (!parsed.success) {

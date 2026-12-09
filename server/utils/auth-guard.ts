@@ -18,3 +18,9 @@ export function requireRole(user: { role: string }, allowed: string[]) {
     throw createError({ statusCode: 403, statusMessage: 'You do not have permission to do this' })
   }
 }
+
+export async function requireWriteUser(event: H3Event) {
+  const user = await requireUser(event)
+  requireRole(user, ['owner', 'staff'])
+  return user
+}

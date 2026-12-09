@@ -1,9 +1,9 @@
-import { requireUser } from '../../utils/auth-guard'
+import { requireWriteUser } from '../../utils/auth-guard'
 import { expensesService } from '../../services/expenses.service'
 import { ExpenseInput } from '../../utils/validation/expense'
 
 export default defineEventHandler(async (event) => {
-  const user = await requireUser(event)
+  const user = await requireWriteUser(event)
   const body = await readBody(event)
   const parsed = ExpenseInput.safeParse(body)
 

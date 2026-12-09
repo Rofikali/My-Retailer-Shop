@@ -13,8 +13,10 @@
 | Priority | Task ID / status | One job; exit test |
 | --- | --- | --- |
 | **P0 bootstrap** | **ENV-01 — READY / local environment prerequisite** | Establish and verify dedicated Ubuntu 24.04 container, named workspace, PostgreSQL sidecar, frozen toolchain and safe test harness per Docker-only runbook; no host execution or unrestricted daemon access. |
-| **P0** | **SEC-01 — READY / FIRST** | Deny `accountant_readonly` access to **all mutating** ERP endpoints, including sales, purchases, stock, expenses, cash, receipts/payments, journals, master-data and admin changes. Inventory server routes; add explicit role checks and negative anonymous/read-only regression tests with valid owner/staff controls. Preserve current owner/staff behavior rather than inventing new permissions. One small PR; exact-head CI; **no merge**. |
+| **P0** | **SEC-01 — IN_PROGRESS / local verification** | Deny `accountant_readonly` access to **all mutating** ERP endpoints, including sales, purchases, stock, expenses, cash, receipts/payments, journals, master-data and admin changes. Inventory server routes; add explicit role checks and negative anonymous/read-only regression tests with valid owner/staff controls. Preserve current owner/staff behavior rather than inventing new permissions. One small PR; exact-head CI; **no merge**. |
 | **P0, independent design review** | **INV-ADR-05 — PR_OPEN, CI PASS, review incomplete** | Review [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32): legacy/valued movement classification, zero-quantity opening event source, DB lock order, immutable owner approval and GL tie-out. Docs-only green CI is not design approval or migration authorization. |
+
+**SEC-01 local verification, 2026-12-09.** All 18 protected write handlers were exercised at the request-body boundary for anonymous, read-only accountant, staff and owner roles. Unit suite: 112 passed. Typecheck passed. Local changes await owner approval to publish and remote CI.
 
 **Task selection:** Resume a live PR for the highest eligible task before starting a duplicate. If SEC-01 is blocked by an actual dependency or decision, record why and take the next independent READY task.
 

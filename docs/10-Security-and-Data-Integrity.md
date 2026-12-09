@@ -13,6 +13,7 @@ This is a financial system for your own business. The bar isn't "enterprise comp
 ## Authorization
 - Role checks in middleware, applied per-route, deny-by-default (a new route with no explicit role
   requirement should fail closed, not open)
+- ERP writes require an authenticated owner or staff member. Administrative writes and party-ledger amendments require the owner. Authenticate and authorize before reading a write request body.
 - The `owner` role is the only one that can manage users/roles — don't let `staff` escalate itself
 
 ## Data Integrity (the part that maps directly to your Excel lessons)
