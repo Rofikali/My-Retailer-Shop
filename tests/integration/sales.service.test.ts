@@ -37,6 +37,25 @@ describe('SalesService.recordSale', () => {
     await closeTestDb()
   })
 
+  it('serializes competing credit sales and rolls back the one exceeding the limit', async () => {
+    await testDb.update(customers).set({ creditLimit: '10000.00' }).where(eq(customers.id, customerId))
+    const sell = (price: number) => salesService.recordSale({
+      saleDate: '2026-08-01', dueDate: '2026-08-31', customerId, paymentMode: 'credit',
+      items: [{ productId, quantity: 1, costPrice: 10, sellingPrice: price }]
+    }, userId)
+    await sell(8000)
+    const results = await Promise.allSettled([sell(1500), sell(1500)])
+    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1)
+    expect(results.find(result => result.status === 'rejected')).toMatchObject({
+      reason: { statusCode: 400, statusMessage: 'Credit sale exceeds the customer credit limit' }
+    })
+    expect(await testDb.select().from(sales)).toHaveLength(2)
+    expect(await testDb.select().from(saleItems)).toHaveLength(2)
+    expect(await testDb.select().from(ledgerEntries)).toHaveLength(8)
+    expect(await testDb.select().from(partyLedgerEvents)).toHaveLength(2)
+    expect(await testDb.select().from(inventoryMovements).where(eq(inventoryMovements.type, 'sale'))).toHaveLength(2)
+  })
+
   it('posts to DEBTORS (not CASH) for a credit sale, and the four ledger lines balance', async () => {
     await salesService.recordSale(
       { saleDate: '2026-08-01', customerId, paymentMode: 'credit', dueDate: '2026-08-31', items: [{ productId, quantity: 2, costPrice: 10, sellingPrice: 15 }] },

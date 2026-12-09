@@ -1,3 +1,4 @@
+import { createError } from 'h3'
 import { db, type Database } from '../db/client'
 import { SalesRepo } from '../repositories/sales.repo'
 import { LedgerService } from './ledger.service'
@@ -46,21 +47,20 @@ export class SalesService {
     const totalSale = input.items.reduce((sum, item) => sum + item.quantity * item.sellingPrice - (item.discount ?? 0), 0)
     const totalCost = input.items.reduce((sum, i) => sum + i.quantity * i.costPrice, 0)
     const status = input.paymentMode === 'credit' ? 'pending' : 'paid'
-    const invoiceNo = await this.repo.nextInvoiceNo()
-
-    if (input.paymentMode === 'credit' && input.customerId) {
-      const customer = await this.customers.getById(input.customerId)
-      if (!customer) throw createError({ statusCode: 404, statusMessage: 'Customer not found' })
-      if (customer.creditLimit !== null) {
-        const outstanding = await this.customers.getOutstandingBalance(input.customerId)
-        if (outstanding + totalSale > Number(customer.creditLimit) + 0.004) {
+    return this.database.transaction(async (tx) => {
+      const dbTx = tx as unknown as Database
+      // Lock the customer before any stock rows. Under READ COMMITTED the next
+      // statement sees the previous credit sale once its customer lock is released.
+      if (input.paymentMode === 'credit' && input.customerId) {
+        const customer = await this.customers.lockForCreditSale(dbTx, input.customerId)
+        if (!customer) throw createError({ statusCode: 404, statusMessage: 'Customer not found' })
+        if (customer.creditLimit !== null && await this.customers.exceedsCreditLimit(
+          dbTx, input.customerId, String(totalSale), customer.creditLimit
+        )) {
           throw createError({ statusCode: 400, statusMessage: 'Credit sale exceeds the customer credit limit' })
         }
       }
-    }
-
-    return this.database.transaction(async (tx) => {
-      const dbTx = tx as unknown as Database
+      const invoiceNo = await this.repo.nextInvoiceNo(dbTx)
       // Acquire stock locks before creating financial/source rows. The lock remains
       // held until this transaction commits or rolls back.
       await this.inventory.lockStockForWrite(

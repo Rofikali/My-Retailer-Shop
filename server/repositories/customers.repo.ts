@@ -7,6 +7,8 @@ const assignee = alias(users, 'customer_assignee')
 const enteredBy = alias(users, 'customer_ledger_entered_by')
 const salesperson = alias(users, 'customer_ledger_salesperson')
 
+const netBalance = sql`COALESCE(SUM(${ledgerEntries.debit}) - SUM(${ledgerEntries.credit}), 0)`
+
 export class CustomersRepo {
   constructor(private db: Database) {}
 
@@ -43,6 +45,19 @@ export class CustomersRepo {
     return row ?? null
   }
 
+  async lockForCreditSale(tx: Database, customerId: string) {
+    const [customer] = await tx.select({ creditLimit: customers.creditLimit }).from(customers)
+      .where(eq(customers.id, customerId)).for('no key update')
+    return customer
+  }
+
+  async exceedsCreditLimit(tx: Database, customerId: string, saleAmount: string, limit: string) {
+    const [row] = await tx.select({
+      exceeds: sql<boolean>`${netBalance} + ROUND(${saleAmount}::numeric, 2) > ${limit}::numeric`
+    }).from(ledgerEntries).where(eq(ledgerEntries.customerId, customerId))
+    return row!.exceeds
+  }
+
   async insert(tx: Database, values: typeof customers.$inferInsert) {
     const [row] = await tx.insert(customers).values(values).returning()
     return row
@@ -65,7 +80,7 @@ export class CustomersRepo {
   async getOutstandingBalance(customerId: string): Promise<number> {
     const [row] = await this.db
       .select({
-        net: sql<string>`COALESCE(SUM(${ledgerEntries.debit}) - SUM(${ledgerEntries.credit}), 0)`
+        net: netBalance.mapWith(String)
       })
       .from(ledgerEntries)
       .where(eq(ledgerEntries.customerId, customerId))

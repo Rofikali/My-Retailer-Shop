@@ -69,8 +69,8 @@ export class SalesRepo {
     return tx.insert(saleItems).values(values).returning()
   }
 
-  async nextInvoiceNo(): Promise<string> {
-    const [row] = await this.db.select().from(sales).orderBy(desc(sales.createdAt)).limit(1)
+  async nextInvoiceNo(tx: Database): Promise<string> {
+    const [row] = await tx.select().from(sales).orderBy(desc(sales.createdAt)).limit(1)
     const year = new Date().getFullYear()
     const lastNum = row ? parseInt(row.invoiceNo.split('-').pop() || '0', 10) || 0 : 0
     return `${year}-${String(lastNum + 1).padStart(4, '0')}`

@@ -141,3 +141,8 @@ client and server rules. This is a direct benefit of the single-TypeScript-codeb
   handler maps them to consistent JSON responses.
 - Never swallow a transaction rollback silently — log it with enough context (user, payload, timestamp) to
   reconstruct what was attempted.
+
+
+### Concurrent credit sales
+
+Within the sale transaction, lock the customer row with `FOR NO KEY UPDATE` before locking product stock. Read the customer's posted ledger balance in the next statement, then compare the new receivable and limit using PostgreSQL numeric arithmetic. The customer lock serializes credit sales for that customer until commit or rollback. Cash sales follow the stock locking path directly.

@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | P0 | **GOV-01 — READY / independent** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
 | P0 | **FIN-01 — READY** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
-| P0 | **FIN-02 — READY after focused audit** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
+| P0 | **FIN-02 — local commit / remote review pending** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
 | P0 | **FIN-03 — DEPENDENCY GATED** | Server-authoritative sale COGS replacing browser `costPrice`, integrated with all-writer MWAC and owner-approved opening policy. Never substitute a fake historical cost. |
 | P0 | **FIN-04 — PLANNED** | Exact customer/supplier allocations, invoice row locks and concurrency/replay protections; no over-allocation. |
 | P0 | **INV-03 — BLOCKED on ADR/design + safe migration** | Add explicit legacy/valued movement classification, DB writer enforcement and deferred valued-movement/event parity, real migration and direct-SQL bypass tests. No live cutover. |
@@ -32,6 +32,8 @@
 | P1 | **FIN-06 — PLANNED** | Prevent manual Cash Book sales/purchase entries duplicating or bypassing authoritative sale/purchase/stock documents. |
 | P1 | **FIN-07 — PLANNED** | Convert remaining sales/expenses/payments/report float arithmetic to exact paise or decimal strings. |
 | P1 | **SEC-02 — PLANNED** | Session expiry, revocation, CSRF, rate limits, IDOR, broader role matrix and least privilege. |
+
+FIN-02 local verification on 2026-12-09 passed typecheck and all 60 PostgreSQL integration tests. With ₹8,000 already due against a ₹10,000 limit, two concurrent ₹1,500 credit sales produced one complete sale and one credit-limit rejection. Final receivables were ₹9,500. The rejected sale added no documents, lines, ledger rows, or stock movements.
 
 ## LATER — product and operational work
 
