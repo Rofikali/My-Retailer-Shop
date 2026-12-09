@@ -1,0 +1,56 @@
+name: retailshop-development
+services:
+  postgres:
+    image: retailshop-env01-db:local
+    build:
+      context: ./docker/development
+      target: database
+    user: postgres
+    environment:
+      POSTGRES_PASSWORD: ${RETAILSHOP_ADMIN_PASSWORD:?generate a local secret}
+      RETAILSHOP_DEV_PASSWORD: ${RETAILSHOP_DEV_PASSWORD:?generate a local secret}
+      RETAILSHOP_TEST_PASSWORD: ${RETAILSHOP_TEST_PASSWORD:?generate a local secret}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  dev:
+    image: retailshop-env01-dev:local
+    build:
+      context: ./docker/development
+      target: development
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://shop_dev:${RETAILSHOP_DEV_PASSWORD:?}@postgres:5432/retailshop
+      TEST_DATABASE_URL: postgres://shop_test:${RETAILSHOP_TEST_PASSWORD:?}@postgres:5432/retailshop_test
+      SESSION_SECRET: ${RETAILSHOP_SESSION_SECRET:?generate a local secret}
+      SEED_OWNER_EMAIL: owner@example.com
+      SEED_OWNER_PASSWORD: ${RETAILSHOP_SEED_PASSWORD:?generate a local secret}
+    networks: [default, database]
+    volumes:
+      - workspace:/workspace
+      - home:/home/ubuntu
+    ports: ["127.0.0.1:3000:3000"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2
+    mem_limit: 4g
+    pids_limit: 512
+volumes:
+  pgdata:
+  workspace:
+  home:
+networks:
+  database:
+    internal: true
