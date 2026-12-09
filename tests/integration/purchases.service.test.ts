@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { testDb, setUpTestDb, closeTestDb } from '../helpers/testDb'
 import { suppliers, products, purchases, purchaseItems, ledgerEntries, inventoryMovements, partyLedgerEvents } from '../../server/db/schema'
+import { SupplierPayablesService } from '../../server/services/supplier-payables.service'
 import { PurchasesService } from '../../server/services/purchases.service'
 import { InventoryService } from '../../server/services/inventory.service'
 
@@ -119,6 +120,30 @@ describe('PurchasesService.recordPurchase', () => {
 
     const [partyEvent] = await testDb.select().from(partyLedgerEvents).where(eq(partyLedgerEvents.supplierId, supplierId))
     expect(partyEvent).toMatchObject({ debit: '0.00', credit: '0.03' })
+  })
+
+  it('settles two half-paise credit purchase lines at their posted total', async () => {
+    const line = { productId, quantity: 0.10, unitCost: 0.25 }
+    const invoice = await purchasesService.recordPurchase({
+      purchaseDate: '2026-08-01', supplierId, paymentMode: 'credit', dueDate: '2026-08-31',
+      items: [line, line]
+    }, userId)
+    expect(invoice.totalAmount).toBe(0.06)
+    const payables = new SupplierPayablesService(testDb)
+    expect(await payables.listOpenPurchases(supplierId)).toMatchObject([{ id: invoice.id, outstanding: 0.06 }])
+    const postings = await testDb.select().from(ledgerEntries).where(eq(ledgerEntries.referenceId, invoice.id))
+    expect(postings.map(entry => [entry.debit, entry.credit])).toEqual(expect.arrayContaining([
+      ['0.06', '0.00'], ['0.00', '0.06']
+    ]))
+    const [payment] = await testDb.insert(partyLedgerEvents).values({
+      entryDate: '2026-08-02', voucherNo: 'PAY-TEST', supplierId, particulars: 'Synthetic payment',
+      debit: '0.06', credit: '0', referenceType: 'journal', referenceId: invoice.id, createdBy: userId
+    }).returning()
+    await testDb.transaction(async tx => {
+      await payables.allocatePayment(tx as unknown as typeof testDb, payment!.id, supplierId, 0.06,
+        [{ purchaseId: invoice.id, amount: 0.06 }], userId)
+    })
+    expect(await payables.listOpenPurchases(supplierId)).toEqual([])
   })
 
   it('two purchases from the same supplier accumulate correctly on their ledger (regression test for the exact bug found in the original Excel Supplier Ledger)', async () => {
