@@ -4,7 +4,9 @@
 
 **Recorded audit checkpoint, 2026-12-08:** main `cadd67533b66697406d32cca7092f3ac27840592` with successful [main CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/44051859002) on 2026-11-17. [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32) opening-valuation ADR is an **open, unmerged, docs-only draft**; head `5f056349b58e3649ed193b37495458caa06fa580` passed [4/4 CI jobs](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43185286695). [PR #28](https://github.com/Rofikali/My-Retailer-Shop/pull/28) is an older draft whose locking approach has been superseded by merged #29/#31. Refresh all facts on each new session.
 
-**Governance rollout checkpoint:** [PR #33](https://github.com/Rofikali/My-Retailer-Shop/pull/33) merged on 2026-11-17 at `cadd67533b66697406d32cca7092f3ac27840592`; DOC-01 is MERGED, not released. Docker-only Astra handoff: [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). ENV-01 is the bootstrap prerequisite for local execution; SEC-01 remains first runtime task. Do not assume the environment harness exists yet.
+**Verified live checkpoint, 2026-12-10.** GitHub main is c1fd8e7c15eef9cc6ada35abb88bbe9966661370; its production container build, production build/E2E, integration tests, and unit/typecheck all passed. ENV-01 PR #35 merged at c15ccb9b0c79473f03e770e3555764f552fe72fd; FIN-01 PR #39 merged at the current main SHA. SEC-01 PR #36 is an open draft: runtime head 571742667ee92abc41738c7357d1975136d9f260 passed all five checks, with no submitted review or review comments. The checkpoint commit in this PR will require fresh exact-head CI. FIN-02 PR #37 is open with its five required checks green; GOV-01 PR #38 and INV-ADR-05 PR #32 are open drafts with their required checks green. Older PR #28 remains open with failed integration CI and a superseded locking approach.
+
+**Governance rollout checkpoint:** [PR #33](https://github.com/Rofikali/My-Retailer-Shop/pull/33) merged on 2026-11-17 at `cadd67533b66697406d32cca7092f3ac27840592`; DOC-01 is MERGED, not released. Docker-only Astra handoff: [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). ENV-01 is merged and locally verified; SEC-01 remains the first runtime task.
 
 **Product goal:** dependable, low-cost, one-shop ERP for inventory, sales, purchases, customer/supplier dues, cash and double-entry reporting. Nuxt 4/Vue/TS/Nitro + PostgreSQL/Drizzle modular monolith. **Not** an audited production release, live MWAC cutover, GST e-invoicing platform, paid SaaS or authorization for infrastructure spend.
 
@@ -12,11 +14,11 @@
 
 | Priority | Task ID / status | One job; exit test |
 | --- | --- | --- |
-| **P0 bootstrap** | **ENV-01 — READY / local environment prerequisite** | Establish and verify dedicated Ubuntu 24.04 container, named workspace, PostgreSQL sidecar, frozen toolchain and safe test harness per Docker-only runbook; no host execution or unrestricted daemon access. |
-| **P0** | **SEC-01 — IN_PROGRESS / local verification** | Deny `accountant_readonly` access to **all mutating** ERP endpoints, including sales, purchases, stock, expenses, cash, receipts/payments, journals, master-data and admin changes. Inventory server routes; add explicit role checks and negative anonymous/read-only regression tests with valid owner/staff controls. Preserve current owner/staff behavior rather than inventing new permissions. One small PR; exact-head CI; **no merge**. |
+| **P0 bootstrap** | **ENV-01 — MERGED / local verification complete** | PR #35 merged at c15ccb9b0c79473f03e770e3555764f552fe72fd. Dedicated Ubuntu 24.04 container, named workspace, PostgreSQL sidecar, frozen toolchain and safe test harness are available per Docker-only runbook; no host execution or unrestricted daemon access. |
+| **P0** | **SEC-01 — PR_OPEN / draft; runtime head CI PASS** | Deny `accountant_readonly` access to **all mutating** ERP endpoints, including sales, purchases, stock, expenses, cash, receipts/payments, journals, master-data and admin changes. Inventory server routes; add explicit role checks and negative anonymous/read-only regression tests with valid owner/staff controls. Preserve current owner/staff behavior rather than inventing new permissions. One small PR; exact-head CI; **no merge**. |
 | **P0, independent design review** | **INV-ADR-05 — PR_OPEN, CI PASS, review incomplete** | Review [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32): legacy/valued movement classification, zero-quantity opening event source, DB lock order, immutable owner approval and GL tie-out. Docs-only green CI is not design approval or migration authorization. |
 
-**SEC-01 local verification, 2026-12-09.** All 18 protected write handlers were exercised at the request-body boundary for anonymous, read-only accountant, staff and owner roles. Unit suite: 112 passed. Typecheck passed. Local changes await owner approval to publish and remote CI.
+**SEC-01 verification, 2026-12-09.** All 18 protected write handlers were exercised at the request-body boundary for anonymous, read-only accountant, staff and owner roles. Unit suite: 112 passed and typecheck passed locally. PR #36 now contains this work; its runtime head passed all five required checks. The board-only checkpoint commit requires fresh exact-head CI.
 
 **Task selection:** Resume a live PR for the highest eligible task before starting a duplicate. If SEC-01 is blocked by an actual dependency or decision, record why and take the next independent READY task.
 
@@ -24,9 +26,9 @@
 
 | Priority | Task ID / status | Bounded outcome and evidence |
 | --- | --- | --- |
-| P0 | **GOV-01 — READY / independent** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
-| P0 | **FIN-01 — READY** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
-| P0 | **FIN-02 — READY after focused audit** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
+| P0 | **GOV-01 — PR_OPEN / draft, CI PASS (#38)** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
+| P0 | **FIN-01 — MERGED (#39, 2026-12-10)** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
+| P0 | **FIN-02 — PR_OPEN, CI PASS (#37)** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
 | P0 | **FIN-03 — DEPENDENCY GATED** | Server-authoritative sale COGS replacing browser `costPrice`, integrated with all-writer MWAC and owner-approved opening policy. Never substitute a fake historical cost. |
 | P0 | **FIN-04 — PLANNED** | Exact customer/supplier allocations, invoice row locks and concurrency/replay protections; no over-allocation. |
 | P0 | **INV-03 — BLOCKED on ADR/design + safe migration** | Add explicit legacy/valued movement classification, DB writer enforcement and deferred valued-movement/event parity, real migration and direct-SQL bypass tests. No live cutover. |
