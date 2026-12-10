@@ -2,9 +2,43 @@
 
 Owner environment: Windows 11 runs Docker Desktop in Linux-container mode. Use a dedicated Ubuntu 24.04 LTS development container, a PostgreSQL 16 Linux sidecar, private project network and dedicated named volumes. No Windows-native repository/toolchain execution; Windows UI may start Docker Desktop, open a container terminal/attach the agent, or view localhost browser. GitHub Actions remains separate remote Linux verification, not local execution. No assumption that the Astra client supports container attachment: verify it, or stop and report the missing capability.
 
-## ENV-01: provisioning contract (not yet implemented or locally tested)
+## Open the Ubuntu checkout in VS Code
 
-Create a reproducible development Dockerfile/Compose profile in a focused PR. Existing docker-compose.yml only provisions PostgreSQL with a development password and publishes a port; do not treat it as the hardened dev harness. Use a non-root Ubuntu 24.04 development user; install Git, CA certificates, curl, Node 22, pnpm 11.18.0, required build tools, PostgreSQL client and Playwright Chromium dependencies inside Linux, using verified sources and pinned versions/checksums where practical. Review pnpm and Node compatibility against actual repo/CI. Provision Linux named workspace/cache volumes (correct ownership); do not bind mount Windows paths or home directories. Keep DB data in a distinct named volume, use test-only credentials and separate test DB. No DB port publication unless justified; if needed bind localhost only. Publish app to 127.0.0.1:3000 only for owner browser testing. Use explicit project names, private network, bounded resources and healthchecks. Do not mount Docker socket, run privileged, use host networking, or grant agent host admin. Docker Desktop orchestration UI or a separately authorized narrowly scoped orchestrator can create/start/stop approved containers. For image build, use an explicitly authorized isolated builder or Docker Desktop control plane; never grant the agent unrestricted host daemon access. If no such path exists, record local image build BLOCKED; remote CI build remains separate evidence.
+The VS Code Dev Container uses the Compose development service and its named Linux workspace volume. The Windows checkout supplies the Dev Container configuration. VS Code opens source from `/workspace/My-Retailer-Shop` inside Ubuntu, so Git branches and edits there are independent of files in the Windows checkout.
+
+1. Install the VS Code **Dev Containers** extension and start Docker Desktop in Linux-container mode.
+2. Open the repository folder in VS Code.
+3. Choose **Dev Containers: Reopen in Container** from the Command Palette.
+4. VS Code starts or attaches to the Compose services and opens `/workspace/My-Retailer-Shop`.
+5. Use the integrated terminal for Git and development commands. Sign in to GitHub in VS Code if prompted so its container credential integration can authenticate Git operations.
+
+For a fresh Linux workspace volume, run **Dev Containers: Clone Repository in Container Volume** and enter the repository URL. The workspace must be cloned into the Compose `workspace` named volume before reopening with this Compose configuration.
+
+## Start the development environment
+
+Use `compose.development.yaml` from the Linux checkout with an authorized Compose controller. Its development image provides Ubuntu 24.04, Node 22, pnpm 11.18.0, PostgreSQL client tools and Chromium system dependencies. The database image initializes separate owners for the development and integration databases on first startup.
+
+Generate local credentials once in the private Linux environment used by the controller. Keep this file with the database volume across restarts. The hexadecimal passwords can be embedded in the development URLs without escaping.
+
+```sh
+(
+  set -euC
+  umask 077
+  mkdir -p "$HOME/.config/retailshop"
+  for key in ADMIN_PASSWORD DEV_PASSWORD TEST_PASSWORD SESSION_SECRET SEED_PASSWORD; do
+    printf 'RETAILSHOP_%s=%s\n' "$key" "$(openssl rand -hex 32)"
+  done > "$HOME/.config/retailshop/development.env"
+)
+```
+
+From the approved orchestration context, start the project and attach to the development shell. The controller needs access to the Linux build context and the generated environment file. Keep the Docker socket outside the development container.
+
+```sh
+docker compose --env-file "$HOME/.config/retailshop/development.env" -f compose.development.yaml up --build -d
+docker compose --env-file "$HOME/.config/retailshop/development.env" -f compose.development.yaml exec dev bash
+```
+
+The development service provides the database URLs, seed credentials and session secret. PostgreSQL listens only on the internal network. Workspace, home and database state each use a named volume. The app port is bound to host loopback.
 
 GitHub authentication must be scoped to this repository and operations approved, injected through supported secret mechanism, not copied from host home or printed/committed. Do not pass production credentials or customer data to dev containers. Do not send secrets or real data to public PRs. Astra installation/launch procedure is tool-specific; verify official supported execution path rather than invent commands.
 

@@ -1,0 +1,64 @@
+name: retailshop-development
+services:
+  postgres:
+    image: retailshop-env01-db:local
+    build:
+      context: ./docker/development
+      target: database
+    user: postgres
+    environment:
+      POSTGRES_PASSWORD: ${RETAILSHOP_ADMIN_PASSWORD:-retailshop-local-admin-only}
+      RETAILSHOP_DEV_PASSWORD: ${RETAILSHOP_DEV_PASSWORD:-retailshop-local-dev-only}
+      RETAILSHOP_TEST_PASSWORD: ${RETAILSHOP_TEST_PASSWORD:-retailshop-local-test-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  dev:
+    image: retailshop-env01-dev:local
+    build:
+      context: ./docker/development
+      target: development
+    init: true
+    command:
+      - bash
+      - -lc
+      - |
+        if [ ! -d /workspace/My-Retailer-Shop/.git ]; then
+          git clone https://github.com/Rofikali/My-Retailer-Shop.git /workspace/My-Retailer-Shop
+        fi
+        sleep infinity
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://shop_dev:${RETAILSHOP_DEV_PASSWORD:-retailshop-local-dev-only}@postgres:5432/retailshop
+      TEST_DATABASE_URL: postgres://shop_test:${RETAILSHOP_TEST_PASSWORD:-retailshop-local-test-only}@postgres:5432/retailshop_test
+      SESSION_SECRET: ${RETAILSHOP_SESSION_SECRET:-retailshop-local-session-secret-change-before-deployment-000000000000}
+      SEED_OWNER_EMAIL: owner@example.com
+      SEED_OWNER_PASSWORD: ${RETAILSHOP_SEED_PASSWORD:-retailshop-local-owner-password-only}
+    networks: [default, database]
+    volumes:
+      - workspace:/workspace
+      - home:/home/ubuntu
+    ports: ["127.0.0.1:3000:3000"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2
+    mem_limit: 4g
+    pids_limit: 512
+volumes:
+  pgdata:
+  workspace:
+  home:
+networks:
+  database:
+    internal: true
