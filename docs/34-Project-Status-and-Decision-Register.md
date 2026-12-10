@@ -1,5 +1,18 @@
 # RetailShop ERP — Project Status, Risk and Decision Register
 
+## 2026-12-09 governance and inventory review
+
+PR #34 merged at `c0fcfa16b54e4b834498381ef69b72d6863aa691`. All four jobs passed on that main commit. The branch API reported protection disabled. Proposed main protections are required PR review, successful checks for **Unit and typecheck**, **Integration tests**, **Production build and E2E**, and **Production container build**, with force pushes and branch deletion disabled. Applying these settings requires the owner's separate approval. [Main CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/48053091428)
+
+PR #28 remains a draft at `0d53147` with failed CI and zero submitted reviews. The merged writer-boundary and stock-locking changes in #29 and #31 supersede its implementation. Keep the earlier PR as historical evidence pending the owner's disposition. [PR #28](https://github.com/Rofikali/My-Retailer-Shop/pull/28)
+
+PR #32 remains a draft at `5f05634` with passing CI and zero submitted reviews. Two issues need resolution before adopting its opening policy. [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32)
+
+- **Movement reports.** A zero-quantity opening preserves summed quantity, but `InventoryRepo` counts every opening as a manual movement and uses its date and remarks for latest activity. Choose a dedicated opening source or explicitly define and test its inclusion in those reports.
+- **GL reconciliation.** Legacy purchases already debit inventory and legacy sales credit it. Posting the entire opening carrying value again can duplicate inventory and equity. For example, an existing ₹100 inventory debit and a ₹100 verified carrying value already reconcile; a second ₹100 debit would report ₹200. Reconcile the existing control balance and the scope allocation before approving any adjustment, including treatment of a zero difference and the offset account.
+
+The database design should enforce one immutable approval per scope and an idempotent source reference. Test activation against a concurrent legacy writer with product-before-balance locking, rollback on a missing valued event, and a retry after commit. The design review leaves opening balances and live activation pending explicit owner approval.
+
 **Checkpoint:** 2026-11-17 static source + GitHub evidence. Main `a2ca86053f93e8db8bb746471e6ae418597746cf` passed [4/4 CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43183781578). This is **not** a live production-database, restoration, security-penetration or deployed-system audit. Recheck GitHub before using these facts.
 
 **One task selector:** [next.md](../next.md). This register keeps evidence and unresolved questions, not a competing NOW/NEXT queue. [ERP blueprint](31-ERP-Product-Portfolio-and-Delivery-Blueprint.md) defines the desired product; [roadmap](14-Implementation-Roadmap.md) defines phases.

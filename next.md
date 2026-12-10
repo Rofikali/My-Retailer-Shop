@@ -2,6 +2,8 @@
 
 **Single canonical work selector for the owner's "go ahead".** Reconcile this compact board with current GitHub main, PRs, reviews, code and exact-head CI before choosing work. Status/history: [project status register](docs/34-Project-Status-and-Decision-Register.md). Product: [ERP blueprint](docs/31-ERP-Product-Portfolio-and-Delivery-Blueprint.md). Execution: [continuation runbook](docs/33-Go-Ahead-Milestone-Runbook.md). Phases: [roadmap](docs/14-Implementation-Roadmap.md).
 
+**2026-12-09 review.** Main `c0fcfa1` contains merged #34 and passed four CI jobs. #28 is a superseded draft with failed CI. #32 is a draft with passing CI and outstanding report and GL questions. See the [status register](docs/34-Project-Status-and-Decision-Register.md) for review findings and proposed branch protections.
+
 **Recorded audit checkpoint, 2026-12-08:** main `cadd67533b66697406d32cca7092f3ac27840592` with successful [main CI](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/44051859002) on 2026-11-17. [PR #32](https://github.com/Rofikali/My-Retailer-Shop/pull/32) opening-valuation ADR is an **open, unmerged, docs-only draft**; head `5f056349b58e3649ed193b37495458caa06fa580` passed [4/4 CI jobs](https://github.com/Rofikali/My-Retailer-Shop/actions/runs/43185286695). [PR #28](https://github.com/Rofikali/My-Retailer-Shop/pull/28) is an older draft whose locking approach has been superseded by merged #29/#31. Refresh all facts on each new session.
 
 **Governance rollout checkpoint:** [PR #33](https://github.com/Rofikali/My-Retailer-Shop/pull/33) merged on 2026-11-17 at `cadd67533b66697406d32cca7092f3ac27840592`; DOC-01 is MERGED, not released. Docker-only Astra handoff: [Astra execution roadmap](docs/36-Astra-ERP-Completion-Roadmap.md), [Docker-only runbook](docs/37-Docker-Only-Development-Runbook.md), [Astra handoff](docs/38-Astra-Agent-Handoff.md). ENV-01 is the bootstrap prerequisite for local execution; SEC-01 remains first runtime task. Do not assume the environment harness exists yet.
@@ -24,7 +26,7 @@
 
 | Priority | Task ID / status | Bounded outcome and evidence |
 | --- | --- | --- |
-| P0 | **GOV-01 — READY / independent** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
+| P0 | **GOV-01 — local review recorded / settings pending owner decision** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
 | P0 | **FIN-01 — READY** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
 | P0 | **FIN-02 — READY after focused audit** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
 | P0 | **FIN-03 — DEPENDENCY GATED** | Server-authoritative sale COGS replacing browser `costPrice`, integrated with all-writer MWAC and owner-approved opening policy. Never substitute a fake historical cost. |
