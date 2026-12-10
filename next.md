@@ -25,7 +25,7 @@
 | Priority | Task ID / status | Bounded outcome and evidence |
 | --- | --- | --- |
 | P0 | **GOV-01 — READY / independent** | Reconcile docs/PR evidence; review #28 supersession and propose four required CI checks. GitHub settings changes and PR merges require separate authorization. |
-| P0 | **FIN-01 — READY** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
+| P0 | **FIN-01 — local commit / remote review pending** | Fix supplier outstanding invoice line-rounding parity. Two `0.10 × ₹0.25` purchase lines must reconcile to **₹0.06** in purchase posting, GL, supplier payable and allocation. PostgreSQL regression; no historical rewrite. |
 | P0 | **FIN-02 — READY after focused audit** | Validate customer credit limit inside serialized sale transaction; concurrent limit-breach tests and safe product lock ordering. |
 | P0 | **FIN-03 — DEPENDENCY GATED** | Server-authoritative sale COGS replacing browser `costPrice`, integrated with all-writer MWAC and owner-approved opening policy. Never substitute a fake historical cost. |
 | P0 | **FIN-04 — PLANNED** | Exact customer/supplier allocations, invoice row locks and concurrency/replay protections; no over-allocation. |
@@ -34,6 +34,8 @@
 | P1 | **FIN-06 — PLANNED** | Prevent manual Cash Book sales/purchase entries duplicating or bypassing authoritative sale/purchase/stock documents. |
 | P1 | **FIN-07 — PLANNED** | Convert remaining sales/expenses/payments/report float arithmetic to exact paise or decimal strings. |
 | P1 | **SEC-02 — PLANNED** | Session expiry, revocation, CSRF, rate limits, IDOR, broader role matrix and least privilege. |
+
+FIN-01 local verification on 2026-12-09 covered the payable list and payment allocation against PostgreSQL. Two half-paise lines posted and settled at ₹0.06. All 60 integration tests and typecheck passed. See the FIN-01 section of the financial integrity audit for the read-only historical reconciliation query.
 
 ## LATER — product and operational work
 

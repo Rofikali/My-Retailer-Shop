@@ -5,10 +5,13 @@ import { purchaseItems, purchases, supplierPaymentAllocations } from '../db/sche
 export class SupplierPayablesRepo {
   constructor(private db: Database) {}
   private selectInvoice() {
+    // Drizzle renders selection columns unqualified. Correlate both sums to the outer invoice.
+    const invoiceId = sql`${purchases}.${sql.identifier(purchases.id.name)}`
     return {
       id: purchases.id, purchaseNo: purchases.purchaseNo, purchaseDate: purchases.purchaseDate, dueDate: purchases.dueDate, supplierId: purchases.supplierId,
-      total: sql<string>`COALESCE((SELECT SUM(${purchaseItems.quantity} * ${purchaseItems.unitCost} - ${purchaseItems.discount}) FROM ${purchaseItems} WHERE ${purchaseItems.purchaseId} = ${purchases.id}), 0)`,
-      allocated: sql<string>`COALESCE((SELECT SUM(${supplierPaymentAllocations.amount}) FROM ${supplierPaymentAllocations} WHERE ${supplierPaymentAllocations.purchaseId} = ${purchases.id}), 0)`
+      // Match calculatePurchaseMoney: round each gross line before subtracting its discount.
+      total: sql<string>`COALESCE((SELECT SUM(ROUND(${purchaseItems.quantity} * ${purchaseItems.unitCost}, 2) - ${purchaseItems.discount}) FROM ${purchaseItems} WHERE ${purchaseItems.purchaseId} = ${invoiceId}), 0)`,
+      allocated: sql<string>`COALESCE((SELECT SUM(${supplierPaymentAllocations.amount}) FROM ${supplierPaymentAllocations} WHERE ${supplierPaymentAllocations.purchaseId} = ${invoiceId}), 0)`
     }
   }
   listCreditPurchases(supplierId: string) { return this.db.select(this.selectInvoice()).from(purchases).where(and(eq(purchases.supplierId, supplierId), eq(purchases.paymentMode, 'credit'))) }

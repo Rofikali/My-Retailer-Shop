@@ -223,3 +223,25 @@ The schema supports warehouses, while some current calculations are product-wide
 | Runtime behavior in deployed environment | Not verified |
 
 This report is a static code audit, not a certification of production financial correctness or security. Findings should be confirmed with isolated PostgreSQL integration tests before and during remediation.
+
+### FIN-01 supplier payable reconciliation
+
+A credit purchase with two lines of 0.10 units at ₹0.25 each adds 0.20 units to stock. Each line rounds to ₹0.03. Inventory is debited ₹0.06 and Creditors is credited ₹0.06. The supplier invoice has ₹0.06 available for allocation. A full ₹0.06 supplier payment clears it.
+
+This read-only query identifies credit purchases whose line calculation differs from the original supplier posting. A missing posting also appears in the results. Review differences against source documents before any correction.
+
+```sql
+WITH lines AS (
+  SELECT purchase_id, SUM(ROUND(quantity * unit_cost, 2) - discount) AS amount
+  FROM purchase_items GROUP BY purchase_id
+), postings AS (
+  SELECT reference_id, supplier_id, SUM(credit - debit) AS amount
+  FROM party_ledger_events WHERE reference_type = 'purchase'
+  GROUP BY reference_id, supplier_id
+)
+SELECT p.purchase_no, lines.amount AS line_total, postings.amount AS posted_total
+FROM purchases p
+LEFT JOIN lines ON lines.purchase_id = p.id
+LEFT JOIN postings ON postings.reference_id = p.id AND postings.supplier_id = p.supplier_id
+WHERE p.payment_mode = 'credit' AND lines.amount IS DISTINCT FROM postings.amount;
+```
